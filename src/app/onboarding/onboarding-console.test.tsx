@@ -325,3 +325,203 @@ describe("Find tab — staff table", () => {
     expect(within(rows[2]).getByTestId("message-cell").textContent).toBe("—");
   });
 });
+
+describe("OnboardingConsole field devices", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  const DEVICE = {
+    ...EXISTING,
+    id: "u1",
+    name: "Field device 3210",
+    role: "field_device",
+    role_title: null,
+    geo_entity_id: null,
+    geo_entity_name: null,
+    geo_entity_type: null,
+  };
+
+  function pickFieldDevice() {
+    render(<OnboardingConsole />);
+    fireEvent.click(screen.getByRole("radio", { name: "Field device" }));
+  }
+
+  const bodyOf = (fetchMock: ReturnType<typeof mockFetch>, url: string) => {
+    const call = fetchMock.mock.calls.find(([u, init]) => u === url && init?.method !== undefined);
+    expect(call).toBeDefined();
+    return JSON.parse(call![1]!.body as string);
+  };
+
+  it("defaults to Staff and shows every staff field", () => {
+    render(<OnboardingConsole />);
+    expect((screen.getByRole("radio", { name: "Staff" }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByLabelText("Full name")).toBeDefined();
+    expect(screen.getByLabelText("Geo entity search")).toBeDefined();
+    expect(screen.getByLabelText("Role")).toBeDefined();
+  });
+
+  it("Field device hides name, geo entity and role; the number alone creates it", async () => {
+    const fetchMock = mockFetch({ status: 201, body: { user: DEVICE, link: "https://x/unused" } });
+    pickFieldDevice();
+    expect(screen.queryByLabelText("Full name")).toBeNull();
+    expect(screen.queryByLabelText("Geo entity search")).toBeNull();
+    expect(screen.queryByLabelText("Role")).toBeNull();
+    expect(screen.getByLabelText("Notes")).toBeDefined();
+
+    const submit = screen.getByRole("button", { name: "Create user" }) as HTMLButtonElement;
+    expect(submit.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("WhatsApp number"), { target: { value: "9876543210" } });
+    expect(submit.disabled).toBe(false);
+    fireEvent.click(submit);
+
+    expect(await screen.findByText(/Created field device Field device 3210/)).toBeDefined();
+    // no dashboard link to send
+    expect(screen.queryByDisplayValue("https://x/unused")).toBeNull();
+    expect(bodyOf(fetchMock, "/api/proxy/users/staff-create")).toEqual({
+      role: "field_device",
+      external_id: "919876543210",
+    });
+  });
+
+  it("sends notes when given, and never a name / geo / role typed before switching type", async () => {
+    const fetchMock = mockFetch({ status: 201, body: { user: DEVICE, link: "l" } });
+    render(<OnboardingConsole />);
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Asha" } });
+    fireEvent.change(screen.getByLabelText("Role"), { target: { value: "Teacher" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Field device" }));
+    fireEvent.change(screen.getByLabelText("WhatsApp number"), { target: { value: "9876543210" } });
+    fireEvent.change(screen.getByLabelText("Notes"), { target: { value: " phone 3 " } });
+    fireEvent.click(screen.getByRole("button", { name: "Create user" }));
+    await screen.findByText(/Created field device/);
+    expect(bodyOf(fetchMock, "/api/proxy/users/staff-create")).toEqual({
+      role: "field_device",
+      external_id: "919876543210",
+      staff_notes: "phone 3",
+    });
+  });
+
+  it("renders the server message when the create is refused", async () => {
+    mockFetch({ status: 409, body: { message: "User with this phone already exists" } });
+    pickFieldDevice();
+    fireEvent.change(screen.getByLabelText("WhatsApp number"), { target: { value: "9876543210" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create user" }));
+    expect(await screen.findByText("Not created — User with this phone already exists")).toBeDefined();
+  });
+
+  it.each([
+    ["a learner", { ...EXISTING, role: "student", role_title: null }],
+    ["a staff user", EXISTING],
+  ])("converts %s: warns about the wipe, PATCHes role only", async (_label, row) => {
+    const fetchMock = mockFetch({ status: 200, body: { id: "u1" } }, [row]);
+    pickFieldDevice();
+    fireEvent.change(screen.getByLabelText("WhatsApp number"), { target: { value: "9876543210" } });
+    expect(await screen.findByText(/permanently deletes everything this number has ever sent the bot/)).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Convert to field device" }));
+    expect(await screen.findByText(/Converted field device Asha/)).toBeDefined();
+    expect(bodyOf(fetchMock, "/api/proxy/users/u1")).toEqual({ role: "field_device" });
+    expect(fetchMock.mock.calls.some(([u]) => u === "/api/proxy/users/staff-create")).toBe(false);
+  });
+
+  it("an existing field device: Field device type updates its notes only", async () => {
+    const fetchMock = mockFetch({ status: 200, body: { id: "u1" } }, [DEVICE]);
+    pickFieldDevice();
+    fireEvent.change(screen.getByLabelText("WhatsApp number"), { target: { value: "9876543210" } });
+    expect(await screen.findByText(/Existing field device: Field device 3210\. Submitting updates its notes/)).toBeDefined();
+    fireEvent.change(screen.getByLabelText("Notes"), { target: { value: "blue case" } });
+    fireEvent.click(screen.getByRole("button", { name: "Update user" }));
+    await screen.findByText(/Updated field device/);
+    expect(bodyOf(fetchMock, "/api/proxy/users/u1")).toEqual({ new_staff_notes: "blue case" });
+  });
+
+  it("an existing field device under Staff type is promoted to staff and needs a geo entity", async () => {
+    const fetchMock = mockFetch({ status: 200, body: { id: "u1" } }, [DEVICE]);
+    render(<OnboardingConsole />);
+    fireEvent.change(screen.getByLabelText("WhatsApp number"), { target: { value: "9876543210" } });
+    expect(await screen.findByText(/Existing field device: Field device 3210\. Submitting converts it to a staff account/)).toBeDefined();
+    const submit = screen.getByRole("button", { name: "Promote to staff" }) as HTMLButtonElement;
+    expect(submit.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("Geo entity search"), { target: { value: "Govt" } });
+    fireEvent.click(await screen.findByText(/Govt Primary School · school · S001 · Block A/));
+    fireEvent.click(submit);
+    await screen.findByText(/Promoted\. Send this link to/);
+    expect(bodyOf(fetchMock, "/api/proxy/users/u1")).toEqual({
+      role: "education_official",
+      new_geo_entity_id: "g1",
+      new_role_title: "Teacher",
+    });
+  });
+
+  it("still refuses dev/admin numbers", async () => {
+    mockFetch({ status: 200, body: {} }, [{ ...EXISTING, role: "admin" }]);
+    pickFieldDevice();
+    fireEvent.change(screen.getByLabelText("WhatsApp number"), { target: { value: "9876543210" } });
+    expect(await screen.findByText(/belongs to a admin account/)).toBeDefined();
+    expect((screen.getByRole("button", { name: "Create user" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe("Find tab — field devices", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+  const DEVICE_ROW = {
+    ...EXISTING,
+    id: "d1",
+    external_id: "919800000009",
+    name: "Field device 0009",
+    role: "field_device",
+    role_title: null,
+    staff_notes: "phone 3",
+    geo_entity_id: null,
+    geo_entity_name: null,
+    geo_entity_type: null,
+    geo_code: null,
+    students: 0,
+    share_link: null,
+    link: "https://dashboard.padhaipal.com/d/d1",
+  };
+
+  it("lists a field device as such (no dashboard / share link / message) and edits its number and notes only", async () => {
+    const patches: unknown[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.startsWith("/api/proxy/users/staff?")) {
+          return jsonResponse(200, { total: 1, offset: 0, limit: 100, rows: [DEVICE_ROW] });
+        }
+        if (url === "/api/proxy/users/d1" && init?.method === "PATCH") {
+          patches.push(JSON.parse(init.body as string));
+          return jsonResponse(200, {});
+        }
+        if (url === "/api/proxy/users/d1") return jsonResponse(200, { ...DEVICE_ROW, geo_entity: null, ancestors: [] });
+        return jsonResponse(404, { message: `unmocked ${url}` });
+      }),
+    );
+    render(<OnboardingConsole />);
+    fireEvent.click(screen.getByRole("tab", { name: "Find" }));
+    const row = (await screen.findAllByTestId("staff-row"))[0];
+    expect(within(row).getByTestId("staff-type").textContent).toBe("field device");
+    expect(row.textContent).toContain("Field device 0009");
+    expect(row.textContent).toContain("919800000009");
+    expect(within(row).queryAllByRole("link")).toHaveLength(0);
+    expect(within(row).queryByRole("button", { name: /Generate/ })).toBeNull();
+
+    fireEvent.click(within(row).getByRole("button", { name: "Field device 0009" }));
+    const notes = (await screen.findByLabelText("Notes")) as HTMLTextAreaElement;
+    expect(notes.value).toBe("phone 3");
+    expect(screen.queryByLabelText("Full name")).toBeNull();
+    expect(screen.queryByLabelText("Geo entity search")).toBeNull();
+    expect(screen.queryByRole("radio")).toBeNull();
+    expect(screen.queryByText("Link")).toBeNull();
+    const save = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.change(notes, { target: { value: "phone 4" } });
+    expect(save.disabled).toBe(false);
+    fireEvent.click(save);
+    await waitFor(() => expect(patches).toEqual([{ new_staff_notes: "phone 4" }]));
+  });
+});
