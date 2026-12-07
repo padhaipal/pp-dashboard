@@ -30,3 +30,24 @@ high in every state. Rows are independent: click as many Generates as you
 like; a stale answer never overwrites a newer request (`requestSeq`).
 "Generate WhatsApp messages for everyone on this page" runs every eligible
 row, `GENERATE_ALL_CONCURRENCY` (3) at a time. Nothing is saved.
+
+## 2026-12: field devices
+
+A field device is a shared phone a field worker rotates among children
+(pp-sketch role `field_device`, pp-sketch `src/docs/field-devices.md`).
+
+- Create tab: an "Account type" selector, Staff (default) | Field device.
+  Field device hides Full name, Geo entity and Role; only the WhatsApp number
+  is required, Notes optional. Submit POSTs `users/staff-create` with
+  `{ role: "field_device", external_id, staff_notes? }` (pp-sketch names it
+  "Field device <last 4 digits>"). Success shows no link.
+- Existing number, Field device type: a field device → update (notes only);
+  any other non-dev/admin account → "Convert to field device", PATCH
+  `{ role: "field_device" }`, with a warning that the first `levelN` text
+  deletes everything that number has sent the bot. Fields hidden by the type
+  are never sent.
+- Existing field device, Staff type: "Promote to staff" (PATCH
+  `role: "education_official"`, geo entity required).
+- Find tab: field devices are in the `users/staff` list; type column "field
+  device", no dashboard / share link / WhatsApp message. The edit panel shows
+  number and notes only, no link.

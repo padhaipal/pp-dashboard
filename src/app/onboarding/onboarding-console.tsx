@@ -255,6 +255,13 @@ const EMPTY_FORM: FormValues = {
   roleTouched: false,
 };
 
+// What the form makes. A field device (pp-sketch role 'field_device') is a
+// shared phone a field worker rotates among children: it needs only the
+// number, so the name, geo entity and role fields are hidden for it.
+export type AccountKind = "staff" | "field_device";
+const FIELD_DEVICE_ROLE = "field_device";
+const KIND_LABEL: Record<AccountKind, string> = { staff: "Staff", field_device: "Field device" };
+
 // Which fields must be filled besides the phone. Create needs both; an
 // update of an existing staff user needs neither (blank keeps the stored
 // value); promoting a student needs a geo entity and a name if it has none.
@@ -277,6 +284,8 @@ function StaffForm({
   submitDisabled,
   required = REQUIRE_ALL,
   phoneNote,
+  kind = "staff",
+  onKindChange,
 }: {
   values: FormValues;
   onChange: (next: FormValues) => void;
@@ -287,8 +296,12 @@ function StaffForm({
   required?: Required;
   // Rendered under the WhatsApp number (Create tab: existing-user notice).
   phoneNote?: ReactNode;
+  kind?: AccountKind;
+  // Given → the account-type selector is shown (Create tab only).
+  onKindChange?: (kind: AccountKind) => void;
 }) {
   const uid = useId();
+  const staff = kind === "staff";
   const [phoneBlurred, setPhoneBlurred] = useState(false);
   const set = (patch: Partial<FormValues>) => onChange({ ...values, ...patch });
   const normalised = normalisePhone(values.phone);
@@ -301,18 +314,47 @@ function StaffForm({
       }}
       className="space-y-3"
     >
-      <div>
-        <label htmlFor={`${uid}-name`} className={labelCls}>
-          Full name
-        </label>
-        <input
-          id={`${uid}-name`}
-          value={values.name}
-          onChange={(e) => set({ name: e.target.value })}
-          disabled={busy}
-          className={inputCls}
-        />
-      </div>
+      {onKindChange && (
+        <fieldset>
+          <legend className={labelCls}>Account type</legend>
+          <div className="flex gap-4 text-sm text-zinc-800">
+            {(["staff", "field_device"] as const).map((k) => (
+              <label key={k} className="flex items-center gap-1.5">
+                <input
+                  type="radio"
+                  name={`${uid}-kind`}
+                  checked={kind === k}
+                  onChange={() => onKindChange(k)}
+                  disabled={busy}
+                />
+                {KIND_LABEL[k]}
+              </label>
+            ))}
+          </div>
+          {!staff && (
+            <p className="text-xs text-zinc-500 mt-1">
+              A shared phone rotated among children. Only the number is needed. From that phone, text{" "}
+              <code>level2</code>–<code>level12</code> to wipe the previous child and start at that level, or{" "}
+              <code>timer5</code> / <code>10</code> / <code>15</code> / <code>20</code> / <code>30</code> to make the
+              bot go quiet after that many minutes.
+            </p>
+          )}
+        </fieldset>
+      )}
+      {staff && (
+        <div>
+          <label htmlFor={`${uid}-name`} className={labelCls}>
+            Full name
+          </label>
+          <input
+            id={`${uid}-name`}
+            value={values.name}
+            onChange={(e) => set({ name: e.target.value })}
+            disabled={busy}
+            className={inputCls}
+          />
+        </div>
+      )}
       <div>
         <label htmlFor={`${uid}-phone`} className={labelCls}>
           WhatsApp number
@@ -337,6 +379,7 @@ function StaffForm({
         )}
         {phoneNote}
       </div>
+      {staff && (
       <div>
         <span className={labelCls}>Geo entity</span>
         <p className="text-xs text-zinc-500 mb-1">
@@ -356,6 +399,8 @@ function StaffForm({
           }}
         />
       </div>
+      )}
+      {staff && (
       <div>
         <label htmlFor={`${uid}-role`} className={labelCls}>
           Role
@@ -372,6 +417,7 @@ function StaffForm({
           className={inputCls}
         />
       </div>
+      )}
       <div>
         <label htmlFor={`${uid}-notes`} className={labelCls}>
           Notes
@@ -398,24 +444,28 @@ function StaffForm({
 
 // ------------------------------------------------------- create / update tab
 
-type Verb = "Created" | "Updated" | "Promoted";
+type Verb = "Created" | "Updated" | "Promoted" | "Converted";
+// link is null for a field device: it has no dashboard to be sent.
 type CreateResult =
-  | { ok: true; verb: Verb; name: string; link: string }
-  | { ok: false; verb: "created" | "updated" | "promoted"; message: string };
+  | { ok: true; verb: Verb; name: string; link: string | null }
+  | { ok: false; verb: "created" | "updated" | "promoted" | "converted"; message: string };
 
 // What the number resolves to. "blocked" covers dev/admin accounts and any
 // deactivated account: the tab must not touch either.
-type Mode = "create" | "update" | "promote" | "blocked";
+// "convert" = an existing non-field-device account becomes a field device.
+type Mode = "create" | "update" | "promote" | "convert" | "blocked";
 
 function isProtectedRole(role: string | null): boolean {
   return role === "dev" || role === "admin";
 }
 
-function modeFor(row: StaffUser | null): Mode {
+function modeFor(row: StaffUser | null, kind: AccountKind = "staff"): Mode {
   if (!row) return "create";
   if (isProtectedRole(row.role) || row.deleted_at !== null) return "blocked";
-  // A null role is a learner from before the server defaulted it.
-  if (row.role === "student" || row.role === null) return "promote";
+  if (kind === "field_device") return row.role === FIELD_DEVICE_ROLE ? "update" : "convert";
+  // A null role is a learner from before the server defaulted it. A field
+  // device made staff takes the same path: it needs a geo entity too.
+  if (row.role === "student" || row.role === null || row.role === FIELD_DEVICE_ROLE) return "promote";
   return "update";
 }
 
@@ -437,6 +487,7 @@ const SUBMIT_LABEL: Record<Mode, string> = {
   create: "Create user",
   update: "Update user",
   promote: "Promote to staff",
+  convert: "Convert to field device",
   blocked: "Create user",
 };
 
@@ -446,6 +497,8 @@ function CreateTab() {
   const [result, setResult] = useState<CreateResult | null>(null);
   const [lookup, setLookup] = useState<PhoneLookup | null>(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
+  const [kind, setKind] = useState<AccountKind>("staff");
+  const device = kind === "field_device";
 
   const phone = normalisePhone(values.phone);
   const debouncedPhone = useDebounced(phone, 300);
@@ -453,11 +506,13 @@ function CreateTab() {
   // flight (or the number is too short) the form behaves as "create". The
   // submit handler re-checks the number so this only drives the UI.
   const existing = lookup?.phone === phone ? lookup.row : null;
-  const mode = modeFor(existing);
-  const required: Required = {
-    name: mode === "create" || (mode === "promote" && !existing?.name),
-    geo: mode === "create" || mode === "promote",
-  };
+  const mode = modeFor(existing, kind);
+  const required: Required = device
+    ? { name: false, geo: false }
+    : {
+        name: mode === "create" || (mode === "promote" && !existing?.name),
+        geo: mode === "create" || mode === "promote",
+      };
 
   useEffect(() => {
     if (debouncedPhone.length < 10) return;
@@ -486,9 +541,12 @@ function CreateTab() {
     try {
       const row = await findByPhone(phone);
       setLookup({ phone, row });
-      switch (modeFor(row)) {
+      switch (modeFor(row, kind)) {
         case "create":
-          await create();
+          await (device ? createFieldDevice() : create());
+          break;
+        case "convert":
+          await patch(row!, "Converted", { role: FIELD_DEVICE_ROLE });
           break;
         case "update":
           await patch(row!, "Updated", {});
@@ -539,6 +597,25 @@ function CreateTab() {
     setValues(EMPTY_FORM);
   };
 
+  // Only the number (and optional notes) goes up; pp-sketch names it
+  // "Field device <last 4 digits>".
+  const createFieldDevice = async () => {
+    const body: Record<string, string> = { role: FIELD_DEVICE_ROLE, external_id: phone };
+    if (values.notes.trim()) body.staff_notes = values.notes.trim();
+    const res = await fetch("/api/proxy/users/staff-create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      setResult({ ok: false, verb: "created", message: await serverMessage(res) });
+      return;
+    }
+    const data = (await res.json()) as { user: StaffUser };
+    setResult({ ok: true, verb: "Created", name: data.user.name ?? phone, link: null });
+    setValues(EMPTY_FORM);
+  };
+
   // A student becomes education_official. Needs a geo entity (and a name if
   // the learner record has none) — the same minimum a fresh staff row gets.
   const promote = async (user: StaffUser) => {
@@ -555,13 +632,21 @@ function CreateTab() {
 
   // PATCH users/:id with `extra` plus only the non-blank fields, so a blank
   // field keeps its stored value.
-  const patch = async (user: StaffUser, verb: "Updated" | "Promoted", extra: Record<string, string>) => {
+  // The field-device form hides name / geo / role, so whatever was typed in
+  // them before switching type is not sent.
+  const patch = async (
+    user: StaffUser,
+    verb: "Updated" | "Promoted" | "Converted",
+    extra: Record<string, string>,
+  ) => {
     const body: Record<string, string> = { ...extra };
-    if (values.name.trim()) body.name = values.name.trim();
-    if (values.geo) body.new_geo_entity_id = values.geo.id;
-    if (values.roleTitle.trim()) body.new_role_title = values.roleTitle.trim();
+    if (!device) {
+      if (values.name.trim()) body.name = values.name.trim();
+      if (values.geo) body.new_geo_entity_id = values.geo.id;
+      if (values.roleTitle.trim()) body.new_role_title = values.roleTitle.trim();
+    }
     if (values.notes.trim()) body.new_staff_notes = values.notes.trim();
-    const failVerb = verb === "Promoted" ? "promoted" : "updated";
+    const failVerb = verb.toLowerCase() as "updated" | "promoted" | "converted";
     if (Object.keys(body).length === 0) {
       setResult({ ok: false, verb: failVerb, message: "fill in at least one field to change" });
       return;
@@ -577,7 +662,7 @@ function CreateTab() {
       return;
     }
     const name = body.name ?? user.name ?? user.external_id;
-    setResult({ ok: true, verb, name, link: user.link });
+    setResult({ ok: true, verb, name, link: device ? null : user.link });
     setValues(EMPTY_FORM);
   };
 
@@ -591,10 +676,18 @@ function CreateTab() {
     <div className="space-y-4">
       {result && result.ok && (
         <div className="border border-emerald-300 bg-emerald-50 rounded p-3 space-y-2 text-sm">
-          <p className="text-emerald-800">
-            {result.verb}. Send this link to {result.name}:
-          </p>
-          <CopyLink link={result.link} />
+          {result.link === null ? (
+            <p className="text-emerald-800">
+              {result.verb} field device {result.name}. It is ready: text a trigger phrase from that phone.
+            </p>
+          ) : (
+            <>
+              <p className="text-emerald-800">
+                {result.verb}. Send this link to {result.name}:
+              </p>
+              <CopyLink link={result.link} />
+            </>
+          )}
         </div>
       )}
       {result && !result.ok && (
@@ -611,6 +704,8 @@ function CreateTab() {
         required={required}
         submitDisabled={mode === "blocked"}
         phoneNote={phoneNote}
+        kind={kind}
+        onKindChange={setKind}
       />
     </div>
   );
@@ -632,6 +727,24 @@ function ExistingNote({ row, mode }: { row: StaffUser; mode: Mode }) {
         {isProtectedRole(row.role)
           ? `This number belongs to a ${row.role} account (${who}) and cannot be managed here.`
           : `This number belongs to a deactivated account (${who}) and cannot be updated here. Please contact the next level up the LIFTeracy hierarchy about reactivating it.`}
+      </p>
+    );
+  }
+  if (mode === "convert") {
+    return (
+      <p className="text-xs text-amber-700 mt-1">
+        This number already belongs to {who} ({row.role ?? "student"}). Submitting converts it to a field device. The
+        first <code>levelN</code> text from it then permanently deletes everything this number has ever sent the bot
+        (recordings, transcripts, lesson progress).
+      </p>
+    );
+  }
+  if (row.role === FIELD_DEVICE_ROLE) {
+    return (
+      <p className="text-xs text-emerald-800 mt-1">
+        {mode === "promote"
+          ? `Existing field device: ${who}. Submitting converts it to a staff account; pick a geo entity.`
+          : `Existing field device: ${who}. Submitting updates its notes.`}
       </p>
     );
   }
@@ -780,11 +893,13 @@ function EditPanel({
   const pending = diffPatch(detail, values);
   const hasChanges = Object.keys(pending).length > 0;
   const deactivated = detail.deleted_at !== null;
+  const device = detail.role === FIELD_DEVICE_ROLE;
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         {backBtn}
+        {device && <span className="text-xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Field device</span>}
         {deactivated && (
           <span className="text-xs px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-700">Deactivated</span>
         )}
@@ -801,11 +916,15 @@ function EditPanel({
         submitLabel="Save"
         busy={busy}
         submitDisabled={!hasChanges}
+        kind={device ? "field_device" : "staff"}
+        required={device ? { name: false, geo: false } : REQUIRE_ALL}
       />
-      <div>
-        <span className={labelCls}>Link</span>
-        <CopyLink link={detail.link} />
-      </div>
+      {!device && (
+        <div>
+          <span className={labelCls}>Link</span>
+          <CopyLink link={detail.link} />
+        </div>
+      )}
       <div className="pt-2 border-t border-zinc-200">
         {deactivated ? (
           <button
@@ -1098,16 +1217,16 @@ function FindTab() {
                         {u.name ?? "(no name)"}
                       </button>
                       <div className="text-xs text-zinc-500">
-                        {[u.role_title, u.geo_entity_name].filter(Boolean).join(" · ")}
+                        {u.role === FIELD_DEVICE_ROLE ? "Field device" : [u.role_title, u.geo_entity_name].filter(Boolean).join(" · ")}
                         {u.deleted_at !== null && <span className="ml-1.5 rounded bg-zinc-200 px-1.5 py-0.5 text-zinc-700">Deactivated</span>}
                       </div>
                     </td>
-                    <td className={td + " capitalize"} data-testid="staff-type">{u.geo_entity_type ?? "—"}</td>
+                    <td className={td + " capitalize"} data-testid="staff-type">{u.role === FIELD_DEVICE_ROLE ? "field device" : u.geo_entity_type ?? "—"}</td>
                     <td className={td + " tabular-nums"}>{u.students}</td>
                     <td className={td + " whitespace-nowrap font-mono text-xs"}>{u.external_id}</td>
                     <td className={td + " whitespace-nowrap font-mono text-xs"}>{u.geo_code ?? "—"}</td>
                     <td className={td}>
-                      <LinkCell href={u.link} label="Open" />
+                      {u.role === FIELD_DEVICE_ROLE ? <span className="text-zinc-300">—</span> : <LinkCell href={u.link} label="Open" />}
                     </td>
                     <td className={td}>{u.share_link ? <LinkCell href={u.share_link} label="Open" /> : <span className="text-zinc-300">—</span>}</td>
                     <td className={td} data-testid="message-cell">
