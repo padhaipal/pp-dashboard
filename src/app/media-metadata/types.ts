@@ -44,6 +44,11 @@ export const NON_LESSON_STIDS: string[] = [
   // dashboard omits the link.
   "lifteracy-explainer",
   "audio-only-request",
+  // Field-device trigger replies (pp-sketch trigger-phrases.ts — keep in
+  // sync). timer-set: sent once after a `timerN` text. mute-active: sent to
+  // every message during the mute window. Unseeded → a text fallback is sent.
+  "timer-set",
+  "mute-active",
   "stale-lesson-restart",
   "hail-mary",
   // Daily active-minute milestones (see ACTIVE_MINUTE_THRESHOLDS in pp-sketch
