@@ -8,6 +8,7 @@ import {
   TEXT_MAX_CHARS,
   type UploadKind,
 } from "./types";
+import { formatUploadError } from "./upload-error";
 
 type Kind = "audio" | "text" | UploadKind;
 
@@ -185,7 +186,7 @@ export function CreateMediaForm({
         body: form,
       });
       if (!res.ok) {
-        setError(`Upload failed (${res.status}): ${await res.text()}`);
+        setError(formatUploadError(res.status, await res.text()));
         return;
       }
       // A 201 does NOT guarantee success — inspect the per-item result status.
@@ -332,7 +333,7 @@ export function CreateMediaForm({
         </>
       )}
 
-      {error && <div className="text-xs text-red-600 mb-2">{error}</div>}
+      {error && <div className="text-xs text-red-600 mb-2 whitespace-pre-line">{error}</div>}
       {notice && <div className="text-xs text-amber-700 mb-2">{notice}</div>}
 
       <div className="flex items-center gap-2">

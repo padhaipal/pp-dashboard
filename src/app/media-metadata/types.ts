@@ -266,7 +266,7 @@ export const STATIC_MEDIA_RULES: Record<
     accept: "image/jpeg,image/png",
     mimes: ["image/jpeg", "image/png"],
     maxBytes: 5 * 1024 * 1024,
-    hint: "JPEG or PNG, up to 5 MB. (WebP is a sticker — pick Sticker.)",
+    hint: "JPEG or PNG, 8-bit sRGB (not CMYK/print), up to 5 MB. (WebP is a sticker — pick Sticker.)",
   },
   sticker: {
     accept: "image/webp",
@@ -278,6 +278,6 @@ export const STATIC_MEDIA_RULES: Record<
     accept: "video/mp4",
     mimes: ["video/mp4"],
     maxBytes: 16 * 1024 * 1024,
-    hint: "MP4, up to 16 MB.",
+    hint: "MP4 with H.264 video + AAC audio (not HEVC/.mov), up to 16 MB.",
   },
 };
