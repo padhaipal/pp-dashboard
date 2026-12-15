@@ -92,6 +92,16 @@ export const NON_LESSON_STIDS: string[] = [
   // Sentence failed but no teachable drill word (conjunct/nukta) — retry.
   "sentence-sentence-wrong-retry",
   "sentence-word-sentence-correct-retrySentence",
+  // First ASER test (run 1), first word wrong → letter image (pp-sketch
+  // aser.ts ASER_*_STID — keep in sync). skipToLetters: the image of
+  // र ल म क ज + "say any letter". letterImage-correct: praise, followed by
+  // the letter test's own `${letter}-word-routeWrongLetter-drillLetters`.
+  // letterImage-incorrect / letters-failed: the game link (text), followed
+  // by the next lesson's `${word}-start-word-initial`.
+  "word-aser-skipToLetters",
+  "aser-letterImage-correct",
+  "aser-letterImage-incorrect",
+  "aser-letters-failed",
 ];
 
 // Every reading-speed stid the audio-reply path can emit for a completed
