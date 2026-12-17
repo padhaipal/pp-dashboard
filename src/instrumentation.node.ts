@@ -16,6 +16,7 @@ import {
   type ViewOptions,
 } from "@opentelemetry/sdk-metrics";
 import { NodeSDK } from "@opentelemetry/sdk-node";
+import { RedactingSpanExporter } from "./lib/redact-span";
 
 const SUPPRESSED_DIAG_WARN_PATTERNS = [/Inconsistent start and end time/i];
 
@@ -111,7 +112,8 @@ const metricViews: ViewOptions[] = [
 ];
 
 const sdk = new NodeSDK({
-  traceExporter: new OTLPTraceExporter(),
+  // Hides phone numbers in URLs (referral links are /r/<phone>).
+  traceExporter: new RedactingSpanExporter(new OTLPTraceExporter()),
   ...(metricsDisabled
     ? {}
     : {
