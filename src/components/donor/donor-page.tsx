@@ -7,8 +7,9 @@
 // student turns), Measuring Every Child (the /d dashboard's drillable map of
 // India for the general public — every person masked by pp-sketch,
 // recordings replaced by an example clip), What we built in 8 months, Team,
-// Get involved (contact + newsletter), footer (www.lifteracy.ai's). No donate
-// flow and no sign-in. Prose sits on the bands; cards only hold interactive
+// Get involved (contact + newsletter + donate), footer (www.lifteracy.ai's).
+// Donate links out to Global Development Group (DonateButton); no payments
+// and no sign-in here. Prose sits on the bands; cards only hold interactive
 // parts (chart, map, roadmap, sign-up).
 
 import Image from "next/image";
@@ -16,6 +17,7 @@ import type { ReactNode } from "react";
 import { TeacherDashboard, publicProfile } from "@/app/d/[user_id]/teacher-dashboard";
 import type { GeoRef } from "@/app/d/[user_id]/dashboard-types";
 import { CostEffectiveness } from "./cost-effectiveness";
+import { DonateButton } from "./donate-button";
 import { DonorContact, DonorFooter } from "./donor-footer";
 import { TechRoadmap } from "./tech-roadmap";
 import { InteractionStream } from "./interaction-stream";
@@ -191,7 +193,7 @@ const ADVISORS: { name: string; area: string; photo: string; linkedin: string; b
 export function DonorPage({ country, incompleteStates }: { country: GeoRef | null; incompleteStates: string[] }) {
   return (
     <div className="flex-1 scroll-smooth overflow-x-clip bg-zinc-50 text-zinc-900">
-      {/* sticky top bar — logo + nav upper-left, Talk to us + GitHub upper-right */}
+      {/* sticky top bar — logo + nav upper-left, Try it Out + Talk to us (sm up) + Donate + GitHub upper-right */}
       <header className="sticky top-0 z-40 border-b border-zinc-200/70 bg-zinc-50/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:gap-4 sm:px-6">
           <div className="flex items-center gap-8">
@@ -210,9 +212,10 @@ export function DonorPage({ country, incompleteStates }: { country: GeoRef | nul
             <a href={TRY_IT_URL} target="_blank" rel="noreferrer" className="whitespace-nowrap rounded-full border-2 border-brand-ink px-3 py-1.5 text-sm font-semibold text-brand-ink shadow-sm transition-colors hover:bg-brand-ink hover:text-white sm:px-4" data-testid="cta-try">
               Try it Out
             </a>
-            <a href="#contact" className="whitespace-nowrap rounded-full bg-brand-ink px-3 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-deep sm:px-4" data-testid="cta-talk">
+            <a href="#contact" className="hidden whitespace-nowrap rounded-full border-2 border-brand-ink px-4 py-1.5 text-sm font-semibold text-brand-ink shadow-sm transition-colors hover:bg-brand-ink hover:text-white sm:block" data-testid="cta-talk">
               Talk to us
             </a>
+            <DonateButton className="whitespace-nowrap rounded-full bg-brand-ink px-3 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-deep sm:px-4" testId="cta-donate" />
             <a href={GITHUB_URL} target="_blank" rel="noreferrer" title="Source on GitHub" aria-label="Source on GitHub" className="hidden text-zinc-500 transition-colors hover:text-zinc-900 sm:block">
               <svg viewBox="0 0 16 16" className="h-6 w-6" fill="currentColor" aria-hidden="true">
                 <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z" />
@@ -389,11 +392,17 @@ export function DonorPage({ country, incompleteStates }: { country: GeoRef | nul
         </div>
       </section>
 
-      {/* 8 · get involved — contact + newsletter */}
+      {/* 8 · get involved — contact + newsletter, then donate */}
       <section id="contact" className="scroll-mt-20 bg-blue-50 py-10">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className={"mb-6 " + H}>Help us measure what works</h2>
           <DonorContact />
+          <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between" data-testid="donate-section">
+            <p className="max-w-3xl text-lg leading-relaxed text-zinc-700">
+              You can also donate through our partner Global Development Group, with tax benefits in Australia, New Zealand, the United Kingdom and the United States.
+            </p>
+            <DonateButton className="shrink-0 rounded-full bg-brand-ink px-6 py-2.5 font-semibold text-white shadow-sm transition-colors hover:bg-brand-deep" testId="donate-section-button" />
+          </div>
         </div>
       </section>
 

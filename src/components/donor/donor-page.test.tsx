@@ -32,6 +32,10 @@ describe("DonorPage", () => {
     const tryIt = screen.getByTestId("cta-try");
     expect(tryIt.textContent).toBe("Try it Out");
     expect(tryIt.getAttribute("href")).toBe("https://dashboard.padhaipal.com/r/919565897842");
+    expect(screen.getByTestId("cta-donate").textContent).toBe("Donate");
+    expect(screen.getByTestId("cta-talk").className).toContain("hidden");
+    expect(screen.getByTestId("donate-section").textContent).toContain("Global Development Group");
+    expect(screen.getByTestId("donate-section-button").textContent).toBe("Donate");
     expect(screen.getByRole("link", { name: "Impact" }).getAttribute("href")).toBe("#measure");
     expect(screen.queryByRole("link", { name: "Measuring" })).toBeNull();
     expect(screen.getByTestId("photo-strip").querySelectorAll("img")).toHaveLength(8);

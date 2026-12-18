@@ -3,8 +3,9 @@
 Public, no session. Ported 2026-10 from sandbox-global-map/donor.html.
 Sections: sticky bar (logo; What we do / Traction / Impact (→ #measure) /
 What we built / Team; "Try it Out" outline button → the referral link
-dashboard.padhaipal.com/r/919565897842 (new tab); "Talk to us" button →
-#contact; GitHub, hidden on phones) — no donate flow, no sign-in;
+dashboard.padhaipal.com/r/919565897842 (new tab); "Talk to us" outline
+button → #contact (hidden on phones); "Donate" filled button
+(`DonateButton`); GitHub, hidden on phones) — no sign-in;
 ValueStatement; learner photos; partners; "What LIFTeracy Does"; Traction;
 "Measuring Every Child"; "What we built in 8 months"; "Our Tech
 Providers"; Team; "Help us
@@ -152,7 +153,27 @@ founder — name + LinkedIn icon link, role (Tom Delaney: Pedagogy, Programs
 hello@lifteracy.ai, beside the "Get updates" form (placeholder
 you@example.org) — POST /api/quiz/subscribe, the /quiz page's mailing list
 (pp-sketch mailing_list_entries; lifteracy.ai's Framer form only takes
-posts from that site).
+posts from that site). Below it (`donate-section`): "You can also donate
+through our partner Global Development Group, with tax benefits in
+Australia, New Zealand, the United Kingdom and the United States." and a
+second `DonateButton`.
+
+Donate (`donate-button.tsx`, `gdg-donate.ts`, 2026-12): we take no
+payments. Donations go to Global Development Group (GDG), which runs J1286N
+Lifteracy and issues receipts. "Donate" opens a dialog: "Donate to
+LIFTeracy", a line that gifts go to GDG for the J1286N project in India,
+not LIFTeracy Inc.; "I’m donating as a taxpayer in:" four radio cards
+(Australia, New Zealand, United Kingdom, United States), each with GDG's
+tax line; a note that tax benefits exist only in those four; "Continue to
+Global Development Group" (new tab, rel="noopener" so GDG sees the
+referrer); GDG's required statement (Project Description §6.4) word for
+word. Preselected from the browser's time zone on click (`guessRegion`,
+never during render; none for India and elsewhere, so the button reads
+"Choose a country to continue"). Never redirects by itself. Escape, ×
+or a click outside closes it. Links (`gdgDonateUrl`): AUS / NZ / UK →
+globaldevelopmentgroup.org/Donate?projectNum=J1286N&projectName=Lifteracy&region=…;
+US → globaldevelopmentusa.org/Donate?projectNum=J1286N&projectName=Lifteracy
+(GDG's main site ignores region=USA).
 
 Footer (`DonorFooter`): no partners block (the page's partners section
 has the logos); Privacy Policy / Terms of
