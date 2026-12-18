@@ -181,9 +181,12 @@ Footer (`DonorFooter`): no partners block (the page's partners section
 has the logos); Privacy Policy / Terms of
 Use / Child Protection Policy at /privacy, /terms,
 /child-protection (next.config.ts rewrites to public/legal/*.pdf, the PDFs
-LIFTeracy versions, Oct 2026); registration line: Massachusetts nonprofit
-registration in progress, 13 Wigglesworth St, Roxbury, Boston (replaced
-the Development Consortium / FCRA block, 2026-11).
+LIFTeracy versions, Oct 2026); legal details matching the Meta business
+portfolio (2026-12, for Meta business verification): "LIFTERACY INC is a
+nonprofit corporation registered in Massachusetts, USA. EIN 43-3226201.",
+the full address (13 Wigglesworth St, Boston, Massachusetts 02120, United
+States of America), phone +1 413-245-2927 (tel: link) and hello@lifteracy.ai
+(mailto: link).
 The team photo's caption names Tom Delaney (left) and David Nelson (right).
 
 2026-11: Traction gains "Passed ASER proxy" (`aser_passed`, before "Passed
