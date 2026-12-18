@@ -82,8 +82,20 @@ export function DonorFooter() {
         ))}
       </div>
       <div className="mt-6 space-y-1 border-t border-zinc-200 pt-4 text-xs leading-relaxed text-zinc-500">
-        <p>LIFTeracy is undergoing registration as a nonprofit in the state of Massachusetts, USA.</p>
-        <p>Address: 13 Wigglesworth St, Roxbury, Boston</p>
+        <p>LIFTERACY INC is a nonprofit corporation registered in Massachusetts, USA. EIN 43-3226201.</p>
+        <p>Address: 13 Wigglesworth St, Boston, Massachusetts 02120, United States of America</p>
+        <p>
+          Phone:{" "}
+          <a href="tel:+14132452927" className="text-zinc-600 hover:text-brand-ink">
+            +1 413-245-2927
+          </a>
+        </p>
+        <p>
+          Email:{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-zinc-600 hover:text-brand-ink">
+            {CONTACT_EMAIL}
+          </a>
+        </p>
       </div>
     </footer>
   );

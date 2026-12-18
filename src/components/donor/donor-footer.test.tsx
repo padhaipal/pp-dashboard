@@ -15,11 +15,25 @@ describe("DonorFooter", () => {
     expect(screen.getByText("Privacy Policy").getAttribute("href")).toBe("/privacy");
     expect(screen.getByText("Terms of Use").getAttribute("href")).toBe("/terms");
     expect(screen.getByText("Child Protection Policy").getAttribute("href")).toBe("/child-protection");
-    expect(screen.getByText(/undergoing registration as a nonprofit in the state of Massachusetts/)).toBeTruthy();
     expect(screen.queryByText(/FCRA|Development Consortium/)).toBeNull();
     const text = screen.getByTestId("donor-footer").textContent ?? "";
     expect(text).not.toMatch(/padhai/i);
     expect(text).not.toMatch(/Lifteracy/); // always "LIFTeracy"
+  });
+});
+
+describe("DonorFooter legal details (Meta business verification)", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("matches the Meta business portfolio: legal name, full address, phone and email", () => {
+    render(<DonorFooter />);
+    const text = screen.getByTestId("donor-footer").textContent ?? "";
+    expect(text).toContain("LIFTERACY INC");
+    expect(text).toContain("13 Wigglesworth St, Boston, Massachusetts 02120");
+    expect(screen.getByText("+1 413-245-2927").getAttribute("href")).toBe("tel:+14132452927");
+    expect(screen.getByText("hello@lifteracy.ai").getAttribute("href")).toBe("mailto:hello@lifteracy.ai");
   });
 });
 
