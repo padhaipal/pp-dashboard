@@ -1,21 +1,23 @@
 import type { NextConfig } from "next";
 
-const OLD_HOST = "dashboard.padhaipal.com";
-const NEW_HOST = "dashboard.lifteracy.ai";
+// Old hosts → www.lifteracy.ai (2026-12): every page moves, path + query
+// kept, so WhatsApp links already sent still land. dashboard.padhaipal.com
+// (moved to dashboard.lifteracy.ai in 2026-10) now goes straight to www.
+// /api stays on all hosts (a cross-origin redirect would break POSTs).
+// Temporary (307) until DASHBOARD_REDIRECT_PERMANENT=1 at build time,
+// because browsers cache permanent redirects.
+const OLD_HOSTS = ["dashboard.padhaipal.com", "dashboard.lifteracy.ai"];
+const NEW_HOST = "www.lifteracy.ai";
+const PERMANENT = process.env.DASHBOARD_REDIRECT_PERMANENT === "1";
 
 const nextConfig: NextConfig = {
-  // dashboard.padhaipal.com → dashboard.lifteracy.ai (2026-10): pages move
-  // permanently, path + query kept, so WhatsApp links already sent still land.
-  // /api stays on both hosts (a cross-origin redirect would break POSTs).
   async redirects() {
-    return [
-      {
-        source: "/:path((?!api/).*)",
-        has: [{ type: "host", value: OLD_HOST }],
-        destination: `https://${NEW_HOST}/:path`,
-        permanent: true,
-      },
-    ];
+    return OLD_HOSTS.map((host) => ({
+      source: "/:path((?!api/).*)",
+      has: [{ type: "host" as const, value: host }],
+      destination: `https://${NEW_HOST}/:path`,
+      permanent: PERMANENT,
+    }));
   },
   // the donor page's policies at plain URLs (the PDFs live in public/legal)
   async rewrites() {
