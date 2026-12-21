@@ -46,6 +46,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     session({ session, token }) {
       session.user.role = token.role as string;
       session.user.external_id = token.external_id as string;
+      // TEMPORARY(field-worker): the worker dashboard needs the user's id
+      // (Auth.js sets token.sub to it at sign-in). Harmless to keep.
+      if (token.sub) session.user.id = token.sub;
       return session;
     },
   },

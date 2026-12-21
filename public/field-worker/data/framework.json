@@ -1,0 +1,176 @@
+{
+ "_note": "Call framework for the four call lists (same content as the call framework doc). The live AI coach (api/coach.js) is given the tree for the list being called. {minutes}, {used}, {referred} and {child} are filled in by the app from the call sheet ({child} becomes 'the child' for the AI). Lines with {news} only appear when 'news' below is set.",
+ "stages": [
+  {
+   "n": 1,
+   "name": "Open",
+   "goal": "Say who you are and that you work with the school on PadhaiPal. Check it is a good time. Say you will take notes but are not recording."
+  },
+  {
+   "n": 2,
+   "name": "Opening question",
+   "goal": "Ask the tree's opening story question about a specific moment. Let them talk; do not fix anything yet."
+  },
+  {
+   "n": 3,
+   "name": "Follow the branch",
+   "goal": "Their answer picks the branch. Ask its questions, then make its one point."
+  },
+  {
+   "n": 4,
+   "name": "Agree a next step",
+   "goal": "One action with a day and a time, said back to them. Offer a WhatsApp reminder."
+  },
+  {
+   "n": 5,
+   "name": "Close",
+   "goal": "Ask who else to talk to (Q10), thank them, say when you will check in."
+  }
+ ],
+ "rules": [
+  "Check the 'note from the data' before anything else. If it mentions the reading check-in app bug, ask what they saw first and say it is being fixed.",
+  "Keep it short and friendly: a few questions, not an interview.",
+  "Every call ends with one agreed next step.",
+  "Outputs: call outcome, what they said (barrier or suggestion in their words), the next step agreed, short answers to the questions asked."
+ ],
+ "trees": {
+  "top-teachers": {
+   "title": "Top teachers: congratulate them, learn what worked, ask them to spread it to colleagues",
+   "start": [
+    "Congratulate them first",
+    "Thank you: your children have used PadhaiPal for {minutes} minutes in total.",
+    "How did you first share it with your class?"
+   ],
+   "labels": [
+    "WhatsApp group",
+    "Told parents in person"
+   ],
+   "boxes": [
+    [
+     "Group message",
+     "Q2 When did you last remind the group about it?"
+    ],
+    [
+     "Face to face",
+     "Q3 How many of the families have a smartphone? Do siblings share one?"
+    ]
+   ],
+   "points": [
+    [
+     "Sharing the weekly dashboard report in the group keeps children going"
+    ],
+    [
+     "Siblings and neighbours can share one phone"
+    ]
+   ],
+   "final": [
+    "Both branches: spread it to colleagues",
+    "Ask them to share PadhaiPal with 2 or 3 colleagues this week.",
+    "Next step: which colleagues, and by when"
+   ],
+   "questions": {
+    "Q1": "How did you first share PadhaiPal with your class? What did you say or send, and where?",
+    "Q2": "When did you last remind the class or parents group about it?",
+    "Q3": "How many of the families have a smartphone? Do siblings share one?",
+    "Q4": "Which 2 or 3 colleagues could you share it with this week?"
+   }
+  },
+  "struggling-teachers": {
+   "title": "Teachers needing support: thank them, share the numbers, ask them to share it again",
+   "start": [
+    "Thank them first",
+    "Thank you for sharing PadhaiPal with your students.",
+    "{used} of the {referred} children you shared it with have used it, but only {minutes} minutes in total so far."
+   ],
+   "labels": [
+    "Ask"
+   ],
+   "boxes": [
+    [
+     "Share it again",
+     "Could you share the link again in the class WhatsApp group, and remind the children in class to try it at home?"
+    ]
+   ],
+   "points": [
+    [
+     "One message in the group is enough: children practise at home in the evening, no class time needed"
+    ]
+   ],
+   "final": [
+    "Close",
+    "Agree the day they will share it again and remind the class.",
+    "Next step: share it again on (day) and remind the children in class"
+   ],
+   "questions": {
+    "Q1": "Could you share the link again in the class WhatsApp group?",
+    "Q2": "Could you remind the children in class to try it at home?"
+   }
+  },
+  "top-students": {
+   "title": "Top students: congratulate them, hear how it is going, ask them to share it",
+   "start": [
+    "Congratulate them first",
+    "Well done: {child} has used PadhaiPal for {minutes} minutes!",
+    "Is {child} using it alone, or someone else too?"
+   ],
+   "labels": [
+    "Ask"
+   ],
+   "boxes": [
+    [
+     "Then ask",
+     "Q2 What happens on the days it gets missed?",
+     "Q3 Any suggestions to make it better?"
+    ]
+   ],
+   "points": [],
+   "final": [
+    "Close",
+    "Ask them to share it with a few friends or neighbours.",
+    "Next step: who they will share it with"
+   ],
+   "questions": {
+    "Q1": "Is the child using it alone, or someone else in the family too?",
+    "Q2": "What happens on the days it gets missed?",
+    "Q3": "Any suggestions for how to make it better?",
+    "Q4": "Could you share it with a few friends or neighbours?"
+   }
+  },
+  "struggling-students": {
+   "title": "Students needing support: thank them, check everything is OK, hear any problems",
+   "start": [
+    "Thank them first",
+    "Thank you for using PadhaiPal: {child} has done {minutes} minutes so far.",
+    "We saw it has not been used for a while, so we just wanted to check everything is OK."
+   ],
+   "labels": [
+    "Ask"
+   ],
+   "boxes": [
+    [
+     "Then ask",
+     "Q2 Any problems or difficulties with it?",
+     "Q3 Any suggestions to make it better?"
+    ]
+   ],
+   "points": [
+    [
+     "What's new: {news}"
+    ]
+   ],
+   "final": [
+    "Close",
+    "Ask when the child will try it next.",
+    "Next step: the next practice (day and time)"
+   ],
+   "questions": {
+    "Q1": "Is everything OK? Why has it not been used for a while?",
+    "Q2": "Any problems or difficulties with it?",
+    "Q3": "Any suggestions for how to make it better?",
+    "Q4": "When will the child try it next?"
+   }
+  }
+ },
+ "news": "PadhaiPal now has stories and games too",
+ "news_hi": "PadhaiPal में अब कहानियाँ और खेल भी हैं"
+}

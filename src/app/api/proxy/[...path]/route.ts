@@ -45,6 +45,9 @@ const ADMIN_ALLOWED: { pattern: RegExp; methods: string[] }[] = [
   { pattern: /^users\/staff$/, methods: ["GET"] },
   // PATCH on users/:id is already allowed above.
   { pattern: /^users\/[^/]+$/, methods: ["GET"] },
+  // TEMPORARY(field-worker): worker dashboard call lists. Remove with
+  // src/app/field-worker. Its records go through src/app/field-worker/api.
+  { pattern: /^field-worker\/contacts$/, methods: ["GET"] },
 ];
 
 // Response headers that reach the browser.
