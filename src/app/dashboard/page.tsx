@@ -33,6 +33,17 @@ export default async function DashboardPage() {
             <Link href="/onboarding" className="underline hover:text-zinc-900">
               Onboarding
             </Link>
+            {/* TEMPORARY(field-worker): remove with src/app/field-worker */}
+            {(session.user.role === "admin" || session.user.role === "dev") && (
+              <a href="/field-worker" className="underline hover:text-zinc-900">
+                Field app
+              </a>
+            )}
+            {session.user.role === "dev" && (
+              <a href="/field-worker/activity" className="underline hover:text-zinc-900">
+                Field workers
+              </a>
+            )}
             {session.user.role === "dev" && (
               <a
                 href="/swagger"
