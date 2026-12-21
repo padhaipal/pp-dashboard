@@ -158,10 +158,8 @@ through our partner Global Development Group, with tax benefits in
 Australia, New Zealand, the United Kingdom and the United States." and a
 second `DonateButton`.
 
-Donate (`donate-button.tsx`, `gdg-donate.ts`, 2026-12): HIDDEN while
-`SHOW_DONATE` (gdg-donate.ts) is false, pending GDG's approval of the
-wording; the header then keeps its original filled "Talk to us" button,
-shown on phones too. We take no payments. Donations go to Global Development Group (GDG), which runs J1286N
+Donate (`donate-button.tsx`, `gdg-donate.ts`, 2026-12): we take no
+payments. Donations go to Global Development Group (GDG), which runs J1286N
 Lifteracy and issues receipts. "Donate" opens a dialog: "Donate to
 LIFTeracy", a line that gifts go to GDG for the J1286N project in India,
 not LIFTeracy Inc.; "I’m donating as a taxpayer in:" four radio cards

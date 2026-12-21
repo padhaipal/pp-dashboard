@@ -25,27 +25,6 @@ describe("DonorPage", () => {
     }
   });
 
-  it("Donate is hidden by default, with the original Talk to us button", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503, json: async () => ({}) }));
-    render(<DonorPage country={null} incompleteStates={[]} />);
-    await act(async () => {});
-    expect(screen.queryByText("Donate")).toBeNull();
-    expect(screen.queryByTestId("donate-section")).toBeNull();
-    const talk = screen.getByTestId("cta-talk");
-    expect(talk.className).not.toContain("hidden");
-    expect(talk.className).toContain("bg-brand-ink");
-  });
-
-  it("showDonate: Donate in the header and the Get involved section", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503, json: async () => ({}) }));
-    render(<DonorPage country={null} incompleteStates={[]} showDonate />);
-    await act(async () => {});
-    expect(screen.getByTestId("cta-donate").textContent).toBe("Donate");
-    expect(screen.getByTestId("cta-talk").className).toContain("hidden");
-    expect(screen.getByTestId("donate-section").textContent).toContain("Global Development Group");
-    expect(screen.getByTestId("donate-section-button").textContent).toBe("Donate");
-  });
-
   it("header: Try it Out link and the Impact nav item; photos, partners and the report", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503, json: async () => ({}) }));
     render(<DonorPage country={null} incompleteStates={[]} />);
@@ -53,6 +32,10 @@ describe("DonorPage", () => {
     const tryIt = screen.getByTestId("cta-try");
     expect(tryIt.textContent).toBe("Try it Out");
     expect(tryIt.getAttribute("href")).toBe("https://dashboard.padhaipal.com/r/919565897842");
+    expect(screen.getByTestId("cta-donate").textContent).toBe("Donate");
+    expect(screen.getByTestId("cta-talk").className).toContain("hidden");
+    expect(screen.getByTestId("donate-section").textContent).toContain("Global Development Group");
+    expect(screen.getByTestId("donate-section-button").textContent).toBe("Donate");
     expect(screen.getByRole("link", { name: "Impact" }).getAttribute("href")).toBe("#measure");
     expect(screen.queryByRole("link", { name: "Measuring" })).toBeNull();
     expect(screen.getByTestId("photo-strip").querySelectorAll("img")).toHaveLength(8);

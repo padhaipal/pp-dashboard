@@ -8,10 +8,6 @@
 // country's content. The US is a separate site: GDG's main site ignores
 // region=USA, so it links to globaldevelopmentusa.org directly.
 
-// Off until GDG approves the page's wording. The Donate buttons, and the
-// header changes that make room for them, only render when this is true.
-export const SHOW_DONATE = false;
-
 export type GdgRegion = "AUS" | "NZ" | "UK" | "USA";
 
 const PROJECT_QUERY = "projectNum=J1286N&projectName=Lifteracy";
@@ -26,7 +22,7 @@ export function gdgDonateUrl(region: GdgRegion): string {
 export const GDG_REGIONS: { region: GdgRegion; country: string; tax: string }[] = [
   { region: "AUS", country: "Australia", tax: "Donations are tax deductible." },
   { region: "NZ", country: "New Zealand", tax: "Donations over $5 are eligible for a tax credit." },
-  { region: "UK", country: "United Kingdom", tax: "Global Development Group is a registered Scottish charity." },
+  { region: "UK", country: "United Kingdom", tax: "Global Development Group is a registered Scottish charity. Eligible UK donations qualify for Gift Aid." },
   {
     region: "USA",
     country: "United States",

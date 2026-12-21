@@ -54,6 +54,9 @@ describe("DonateButton", () => {
   it("says where the money goes and shows GDG's required statement", () => {
     const dialog = openDialog("Europe/London");
     expect(dialog.textContent).toContain("not to LIFTeracy Inc.");
+    expect(screen.getByRole("radio", { name: /United Kingdom/ }).closest("label")?.textContent).toContain(
+      "Global Development Group is a registered Scottish charity. Eligible UK donations qualify for Gift Aid.",
+    );
     expect(screen.getByTestId("gdg-statement").textContent).toBe(
       "J1286N Lifteracy is an approved aid and development project of Global Development Group (ABN 57 102 400 993), an Australian DFAT-approved NGO that carries out quality humanitarian projects and provides long-term solutions to poverty. Australian donations for eligible development activities are tax-deductible. For more information, visit http://www.globaldevelopment.org.au.",
     );
