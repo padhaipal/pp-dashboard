@@ -51,3 +51,7 @@ A field device is a shared phone a field worker rotates among children
 - Find tab: field devices are in the `users/staff` list; type column "field
   device", no dashboard / share link / WhatsApp message. The edit panel shows
   number and notes only, no link.
+
+## Children on this phone (2026-12)
+
+The edit panel of an active field device or teacher account shows `DeviceChildren` (device-children.tsx): the children behind the WhatsApp `Swap` command, their home numbers, and an Excel upload (`children-sheet.ts` finds the columns; pp-sketch judges the rows). Joining a school record to a home account cannot be undone, so it takes a second click naming both. Template: `public/children-on-phone-template.xlsx`. Backend rules: pp-sketch `src/docs/field-devices.md`.
