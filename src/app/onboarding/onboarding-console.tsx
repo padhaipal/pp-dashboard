@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { DeviceChildren } from "./device-children";
 import { shareMessageUrl, type ShareMessageResponse } from "../d/[user_id]/dashboard-types";
 
 // Staff onboarding console: "Create / update" (new staff user + WhatsApp
@@ -336,7 +337,8 @@ function StaffForm({
               A shared phone rotated among children. Only the number is needed. From that phone, text{" "}
               <code>level2</code>–<code>level12</code> to wipe the previous child and start at that level, or{" "}
               <code>timer5</code> / <code>10</code> / <code>15</code> / <code>20</code> / <code>30</code> to make the
-              bot go quiet after that many minutes.
+              bot go quiet after that many minutes. To keep a list of children on it, create it, then open it under Find.
+              For a teacher&apos;s own phone, keep the account as Staff: the same commands work there.
             </p>
           )}
         </fieldset>
@@ -924,6 +926,9 @@ function EditPanel({
           <span className={labelCls}>Link</span>
           <CopyLink link={detail.link} />
         </div>
+      )}
+      {!deactivated && (device || detail.role === "education_official") && (
+        <DeviceChildren deviceId={detail.id} fieldDevice={device} />
       )}
       <div className="pt-2 border-t border-zinc-200">
         {deactivated ? (

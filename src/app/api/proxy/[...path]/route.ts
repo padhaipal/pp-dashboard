@@ -43,6 +43,11 @@ const ADMIN_ALLOWED: { pattern: RegExp; methods: string[] }[] = [
   { pattern: /^users\/lookup$/, methods: ["GET"] },
   // the onboarding console's staff table
   { pattern: /^users\/staff$/, methods: ["GET"] },
+  // "Children on this phone" (onboarding/device-children.tsx)
+  { pattern: /^device-children\/[^/]+$/, methods: ["GET"] },
+  { pattern: /^device-children\/[^/]+\/import$/, methods: ["POST"] },
+  { pattern: /^device-children\/[^/]+\/[^/]+\/link-home$/, methods: ["POST"] },
+  { pattern: /^device-children\/[^/]+\/[^/]+$/, methods: ["DELETE"] },
   // PATCH on users/:id is already allowed above.
   { pattern: /^users\/[^/]+$/, methods: ["GET"] },
   // TEMPORARY(field-worker): worker dashboard call lists. Remove with
