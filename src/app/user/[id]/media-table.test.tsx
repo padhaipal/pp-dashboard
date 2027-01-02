@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import { levelDirection, MediaTable } from "./media-table";
-
+import { formatLatency, levelDirection, MediaTable } from "./media-table";
 const base = { has_audio: false, transcripts: [], word: null, starting_state: null, answer: null, answer_correct: null, score_changes: [], final_state: null, level: null, wpm: null, tap: null, onboarding: null };
 
 const MEDIA = [
@@ -149,5 +148,20 @@ describe("MediaTable", () => {
     expect(text(5)).toContain("Are you the guardian?");
 
     expect(screen.getByText("All media loaded")).toBeDefined();
+  });
+});
+
+describe("formatLatency", () => {
+  const start = "2026-01-01T00:00:00.000Z";
+  const after = (ms: number) => new Date(new Date(start).getTime() + ms).toISOString();
+
+  it.each([
+    [500, "500ms"],
+    [5_000, "5.0s"],
+    [59_960, "1m0s"],
+    [119_600, "2m0s"],
+    [125_000, "2m5s"],
+  ])("formats %i ms as %s", (ms, expected) => {
+    expect(formatLatency(start, after(ms))).toBe(expected);
   });
 });

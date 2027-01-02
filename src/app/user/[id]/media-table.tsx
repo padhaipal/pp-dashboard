@@ -45,14 +45,16 @@ function formatIST(iso: string) {
   return new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 }
 
-function formatLatency(audioCreatedAt: string, transcriptCreatedAt: string): string | null {
+export function formatLatency(audioCreatedAt: string, transcriptCreatedAt: string): string | null {
   const ms = new Date(transcriptCreatedAt).getTime() - new Date(audioCreatedAt).getTime();
   if (ms < 0 || !isFinite(ms)) return null;
   if (ms < 1000) return `${ms}ms`;
   const s = ms / 1000;
-  if (s < 60) return `${s.toFixed(1)}s`;
-  const m = Math.floor(s / 60);
-  const rem = Math.round(s % 60);
+  
+  if (s < 59.95) return `${s.toFixed(1)}s`;
+  const totalsec = Math.round(s);
+  const m = Math.floor(totalsec / 60);
+  const rem = totalsec % 60;
   return `${m}m${rem}s`;
 }
 
